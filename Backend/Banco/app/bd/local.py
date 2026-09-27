@@ -1,0 +1,85 @@
+import sqlite3
+from contextlib import contextmanager
+
+class BancoDeDados():
+    def __init__(self, nome_arquivo="Sistema.db"):
+        self.nome_arquivo = nome_arquivo
+        self.inicializar_banco()
+    
+    @contextmanager
+    def conectar(self):
+        conexao = sqlite3.connect(self.nome_arquivo)
+        try:
+            yield conexao
+            conexao.commit()
+        except Exception as e:
+            conexao.rollback()
+            raise e
+        finally:
+            conexao.close()
+            
+    def inicializar_banco(self):
+        with self.conectar( ) as conexao:
+            cursor = conexao.cursor()
+            cursor.execute('''
+                        CREATE TABLE IF NOT EXISTS  usuario (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            nome VARCHAR(100) NOT NULL,
+                            email VARCHAR(150) NOT NULL UNIQUE,
+                            senha VARCHAR(255) NOT NULL,
+                            criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                        );   ''')
+            cursor.execute(''' 
+                        
+                        CREATE TABLE IF NOT EXISTS propriedade (
+                            id SERIAL PRIMARY KEY,
+                            usuario_id INTEGER NOT NULL,
+                            nome VARCHAR(100) NOT NULL,
+                            localizacao VARCHAR(200),
+
+                            FOREIGN KEY (usuario_id)
+                                REFERENCES usuario(id)
+                        );
+                        ''');
+            cursor.execute('''
+
+
+                        CREATE TABLE IF NOT EXISTS talhao (
+                            id SERIAL PRIMARY KEY,
+                            propriedade_id INTEGER NOT NULL,
+                            nome VARCHAR(100) NOT NULL,
+
+                            FOREIGN KEY (propriedade_id)
+                                REFERENCES propriedade(id)
+                        );
+                        ''');
+
+            cursor.execute('''
+                        CREATE TABLE IF NOT EXISTS sensor (
+                            id SERIAL PRIMARY KEY,
+                            talhao_id INTEGER NOT NULL,
+                            tipo VARCHAR(50) NOT NULL,
+                            identificador VARCHAR(100) UNIQUE NOT NULL,
+
+                            FOREIGN KEY (talhao_id)
+                                REFERENCES talhao(id)
+                        );
+                        ''');
+            cursor.execute('''
+
+
+                        CREATE TABLE IF NOT EXISTS medicao (
+                            id SERIAL PRIMARY KEY,
+                            sensor_id INTEGER NOT NULL,
+                            valor NUMERIC NOT NULL,
+                            data_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+                            FOREIGN KEY (sensor_id)
+                                REFERENCES sensor(id)
+                        );
+                '''
+            )
+            
+            print("Banco de dados inicializado")
+            conexao.commit()
+            
