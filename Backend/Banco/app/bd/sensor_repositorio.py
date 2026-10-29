@@ -1,3 +1,5 @@
+import sqlite3
+
 from Backend.Banco.app.bd.local import BancoDeDados
 from Backend.Banco.app.modelos.sensor import Sensor,SensorAtualizar,SensorCriar
 

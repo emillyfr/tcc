@@ -1,40 +1,35 @@
 from fastapi import FastAPI
-from Backend.Banco.app.rotas import usuario, login, registro
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
-from Backend.Banco.app.autenticacao_middleware import AuthenticationToken
+
+# Ajuste os nomes abaixo para os arquivos que você tem em Backend/Banco/app/rotas/
+from Backend.Banco.app.rotas import usuario,  talhao, propriedades, sensores, medicoes
 
 
 app = FastAPI(
     title="My system Agro",
     description="Sistema de monitoramento de lavouras",
-    version="1.0.0"
+    version="1.0.0",
 )
 
+# CORS só importa para Flutter Web (navegador). O app no celular ignora isso.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:49751"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-#app.mount("/static", StaticFiles(directory="static"), name="static")
-app.add_middleware(AuthenticationToken)
-app.include_router(usuario.router)
-app.include_router(login.router)
-app.include_router(registro.router)
+# A proteção é feita por rota, com Depends(obter_usuario_atual) (JWT).
+# Não existe middleware global de autenticação, para não bloquear o login,
+# o Swagger (/docs) nem o Arduino (POST /medicoes/, que usa x-api-key).
+app.include_router(usuario.router)       # /usuarios (cadastro, login, /me...)
+app.include_router(propriedades.router)   # /propriedades
+app.include_router(talhao.router)        # /talhoes
+app.include_router(sensores.router)        # /sensores
+app.include_router(medicoes.router)      # /medicoes
+
 
 @app.get("/health")
 async def health_check():
-    return{"status":"OK"}
-
-#@app.get("/", response_class=HTMLResponse)
-#async def front_page(request: Request):
-#    return templates.TemplateResponse("index.html",{"request":request, "titulo":"Agriculture", "versao":"1.0.0"})
-
-@app.get("/logout")
-async def logout():
-    response = RedirectResponse(url="/login",status_code=303)
-    response.delete_cookie("session_token")
-    return response
+    return {"status": "OK"}

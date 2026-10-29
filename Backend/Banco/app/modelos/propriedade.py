@@ -1,12 +1,12 @@
 
 from pydantic import BaseModel
-
+from Backend.Banco.app.modelos.talhao import Talhao
 class Propriedade(BaseModel):
 
-    id_ = int
-    usuario_id = int
-    nome = str
-    localizacao = str | None
+    id_ : int
+    usuario_id : int
+    nome : str
+    localizacao : str | None
     
 class PropriedadeCriar(BaseModel):
     nome: str

@@ -1,5 +1,5 @@
 CREATE TABLE usuario (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
@@ -8,7 +8,7 @@ CREATE TABLE usuario (
 
 
 CREATE TABLE propriedade (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     usuario_id INTEGER NOT NULL,
     nome VARCHAR(100) NOT NULL,
     localizacao VARCHAR(200),
@@ -19,7 +19,7 @@ CREATE TABLE propriedade (
 
 
 CREATE TABLE talhao (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     propriedade_id INTEGER NOT NULL,
     nome VARCHAR(100) NOT NULL,
 
@@ -40,7 +40,7 @@ CREATE TABLE sensor (
 
 
 CREATE TABLE medicao (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY,
     sensor_id INTEGER NOT NULL,
     valor NUMERIC NOT NULL,
     data_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

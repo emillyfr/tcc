@@ -2,25 +2,22 @@ import 'package:dio/dio.dart' hide Response;
 import 'package:projetofinal/core/network/response_types/response.dart';
 import 'package:projetofinal/core/services/usuario/usuario_services.dart';
 import 'package:projetofinal/models/usuario_model.dart';
+const String _baseUrl = "http://10.0.2.2:8000";
 
 class UsuarioServiceApi implements UsuarioServices {
-  Dio get client() {
-    final dio = Dio();
-    dio.options.baseUrl = "http://127.0.0.1:8000/Usuarios/";
-    return dio;
-  }
+   final Dio client = Dio(BaseOptions(baseUrl: "$_baseUrl/usuarios"));
 
   @override
-  Future<({Response result, List<UsuarioModel> usuario})> getUsers() async {
+  Future<({Response result, List<Usuario> usuario})> getUsers() async {
     final result = await client.get("");
     final data = result.data as List;
-    final usuarios = data.map((u) => UsuarioModel.fromJson(u)).toList();
+    final usuarios = data.map((u) => Usuario.fromJson(u)).toList();
     return (usuario: usuarios, result: const Success());
   }
 
   @override
-  Future<({Response result, UsuarioModel? usuario})> createUser(UsuarioModel usuario,) async {
-    final result = await client.post("", data: usuario.toJson(),);
+  Future<({Response result, Usuario? usuario})> createUser(Usuario usuario,) async {
+    final result = await client.post("", data: usuario.toJson());
 
     if(result.statusCode ==201){
       return (usuario: usuario, result: const Success());
@@ -29,9 +26,9 @@ class UsuarioServiceApi implements UsuarioServices {
   }
 
   @override
-  Future<({Response result, UsuarioModel? usuario})> updateUser(
+  Future<({Response result, Usuario? usuario})> updateUser(
     int id,
-    UsuarioModel usuario,
+    Usuario usuario,
   ) async{
     final result = await client.put("/$id", data: usuario.toJson(),);
     return (usuario: usuario, result: const Success());
@@ -48,9 +45,9 @@ class UsuarioServiceApi implements UsuarioServices {
   }
 
   @override
-  Future<({Response result, UsuarioModel? usuario})> getUser(int id) async {
+  Future<({Response result, Usuario? usuario})> getUser(int id) async {
     final result = await client.get("/$id");
-    final usuario =  UsuarioModel.fromJson(result.data);
+    final usuario =  Usuario.fromJson(result.data);
     return (usuario: usuario, result: Success());
   }
 }

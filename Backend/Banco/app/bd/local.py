@@ -32,7 +32,7 @@ class BancoDeDados():
             cursor.execute(''' 
                         
                         CREATE TABLE IF NOT EXISTS propriedade (
-                            id SERIAL PRIMARY KEY,
+                            id INTEGER PRIMARY KEY,
                             usuario_id INTEGER NOT NULL,
                             nome VARCHAR(100) NOT NULL,
                             localizacao VARCHAR(200),
@@ -45,7 +45,7 @@ class BancoDeDados():
 
 
                         CREATE TABLE IF NOT EXISTS talhao (
-                            id SERIAL PRIMARY KEY,
+                            id INTEGER PRIMARY KEY,
                             propriedade_id INTEGER NOT NULL,
                             nome VARCHAR(100) NOT NULL,
 
@@ -56,7 +56,7 @@ class BancoDeDados():
 
             cursor.execute('''
                         CREATE TABLE IF NOT EXISTS sensor (
-                            id SERIAL PRIMARY KEY,
+                            id INTEGER PRIMARY KEY,
                             talhao_id INTEGER NOT NULL,
                             tipo VARCHAR(50) NOT NULL,
                             identificador VARCHAR(100) UNIQUE NOT NULL,
@@ -69,7 +69,7 @@ class BancoDeDados():
 
 
                         CREATE TABLE IF NOT EXISTS medicao (
-                            id SERIAL PRIMARY KEY,
+                            id INTEGER PRIMARY KEY,
                             sensor_id INTEGER NOT NULL,
                             valor NUMERIC NOT NULL,
                             data_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

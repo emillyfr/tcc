@@ -1,46 +1,26 @@
-class UsuarioModel {
-  int? id;
-  String? nome;
-  String? email;
-  String? senha;
+class Usuario {
+  final int id;
+  final String nome;
+  final String email;
+  final String? senha;
 
-  UsuarioModel({
-    this.id,
-    this.nome,
-    this.email,
-    this.senha,
-  });
-  UsuarioModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    nome = json['nome'];
-    email = json['email'];
-    senha = json['senha'];
+  Usuario({required this.id, required this.nome, required this.email,  this.senha});
+
+  factory Usuario.fromJson(Map<String, dynamic> json) {
+    return Usuario(
+      // seu backend serializa o campo Python "id_" como "id_" no JSON,
+      // a não ser que você tenha configurado um alias — ajuste aqui se for o caso.
+      id: json['id_'] ?? json['id'],
+      nome: json['nome'],
+      email: json['email'],
+    );
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['nome'] = nome;
-    data['email'] = email;
-    data['senha'] = senha;
-    return data;
-  }
-
-  // Método para criar um produto (para POST)
-  Map<String, dynamic> toCreateJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['nome'] = nome;
-    data['email'] = email;
-    data['senha'] = senha;
-    return data;
-  }
-
-  // Método para atualizar um produto (para PUT)
-  Map<String, dynamic> toUpdateJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (nome != null) data['nome'] = nome;
-    if (email != null) data['email'] = email;
-    if (senha != null) data['senha'] = senha;
-    return data;
+    return {
+      'nome': nome,
+      'email': email,
+      if (senha != null) 'senha': senha,
+    };
   }
 }

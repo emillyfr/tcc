@@ -1,19 +1,32 @@
-import 'package:flutter/material.dart';
+import 'package:projetofinal/models/tipoSensor.dart';
 
-class SensorModel {
-  final String id;
-  final String nome;
-  final double valor;
-  final String unidadeMedida;
-  final IconData icone;
-  final Color cor;
+class Sensor {
+  final int id;
+  final int talhaoId;
+  final TipoSensor tipo;
+  final String identificador;
 
-  SensorModel({
+  Sensor({
     required this.id,
-    required this.nome,
-    required this.valor,
-    required this.unidadeMedida,
-    required this.icone,
-    required this.cor,
+    required this.talhaoId,
+    required this.tipo,
+    required this.identificador,
   });
+
+  factory Sensor.fromJson(Map<String, dynamic> json) {
+    return Sensor(
+      id: json['id_'] ?? json['id'],
+      talhaoId: json['talhao_id'],
+      tipo: TipoSensor.deApi(json['tipo']),
+      identificador: json['identificador'],
+    );
+  }
+
+  Map<String, dynamic> paraCriar() {
+    return {
+      'talhao_id': talhaoId,
+      'tipo': tipo,
+      'identificador': identificador,
+    };
+  }
 }

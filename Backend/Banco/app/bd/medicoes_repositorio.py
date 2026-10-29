@@ -1,11 +1,12 @@
 
 from Backend.Banco.app.bd.local import BancoDeDados
+from Backend.Banco.app.modelos.medicao import Medicao
 
 class MedicoesRepositorio:
     def __init__(self,bd:BancoDeDados):
         self.bd =bd 
         
-        async def buscar_medicoes_por_usuario(
+    async def buscar_medicoes_por_usuario(
             self,
             usuario_id: int,
             sensor_id: int | None = None,
