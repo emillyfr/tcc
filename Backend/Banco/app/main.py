@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 # Ajuste os nomes abaixo para os arquivos que você tem em Backend/Banco/app/rotas/
 from Backend.Banco.app.rotas import usuario,  talhao, propriedades, sensores, medicoes
@@ -33,3 +35,10 @@ app.include_router(medicoes.router)      # /medicoes
 @app.get("/health")
 async def health_check():
     return {"status": "OK"}
+
+# Serve o app Flutter (flutter build web) no endereço raiz.
+# Precisa vir POR ÚLTIMO: o "/" captura qualquer caminho que as rotas da API
+# não reconheceram.
+_PASTA_PAINEL = Path(__file__).resolve().parents[3] / "projetofinal" / "build" / "web"
+if _PASTA_PAINEL.exists():
+    app.mount("/", StaticFiles(directory=_PASTA_PAINEL, html=True), name="painel")

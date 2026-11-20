@@ -18,6 +18,11 @@ class BancoDeDados():
         finally:
             conexao.close()
             
+    def _garantir_coluna(self, cursor, tabela: str, coluna: str, definicao: str):
+        colunas = [linha[1] for linha in cursor.execute(f"PRAGMA table_info({tabela})")]
+        if coluna not in colunas:
+            cursor.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {definicao}")        
+            
     def inicializar_banco(self):
         with self.conectar( ) as conexao:
             cursor = conexao.cursor()
@@ -80,6 +85,11 @@ class BancoDeDados():
                 '''
             )
             
+           
+           
+            self._garantir_coluna(cursor, "talhao", "excluido", "INTEGER NOT NULL DEFAULT 0")
+            self._garantir_coluna(cursor, "sensor", "excluido", "INTEGER NOT NULL DEFAULT 0")
+            self._garantir_coluna(cursor, "propriedade", "excluido", "INTEGER NOT NULL DEFAULT 0")
+                        
             print("Banco de dados inicializado")
             conexao.commit()
-            

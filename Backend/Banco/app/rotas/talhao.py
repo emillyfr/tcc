@@ -36,9 +36,9 @@ async def listar_talhoes(
 @router.delete("/{talhao_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remover_talhao(
     talhao_id: int,
-    talhao_repositorio: TalhaoRepositorio = Depends(obter_talhao_repositorio),
-    usuario: Usuario = Depends(obter_usuario_repositorio),
+    talhao_repositorio: Annotated[TalhaoRepositorio, Depends(obter_talhao_repositorio)],
+    usuario: Annotated[Usuario, Depends(obter_usuario_atual)],
 ):
     removido = await talhao_repositorio.remover(talhao_id, usuario.id_)
     if not removido:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Não encontrado o Talhao")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Talhão não encontrado")

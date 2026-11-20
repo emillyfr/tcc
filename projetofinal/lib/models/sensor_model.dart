@@ -5,6 +5,7 @@ class Sensor {
   final int talhaoId;
   final TipoSensor tipo;
   final String identificador;
+ 
 
   Sensor({
     required this.id,

@@ -108,7 +108,7 @@ class _SensorScreenState extends State<SensorScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.list, color: Colors.white),
+            icon: const Icon(Icons.sensors, color: Colors.white),
             tooltip: 'Gerenciar sensores e ver histórico',
             onPressed: () {
               Navigator.of(context)

@@ -36,3 +36,12 @@ async def listar_sensores(
     
 ):
     return await sensores_repository.listar_por_usuario(usuario.id_, talhao_id)
+
+@router.delete("/{sensor_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remover_sensor(
+    sensor_id: int,
+    sensores_repository: Annotated[SensorRepositorio, Depends(obter_sensor_repositorio)],
+    usuario: Annotated[Usuario, Depends(obter_usuario_atual)],
+):
+    if not await sensores_repository.remover(sensor_id, usuario.id_):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Sensor não encontrado")

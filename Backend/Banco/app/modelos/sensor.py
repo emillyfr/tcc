@@ -1,4 +1,11 @@
+from enum import Enum
 from pydantic import BaseModel
+
+class TipoSensor(str, Enum):
+    UMIDADE = "umidade"        
+    TEMPERATURA = "temperatura"
+    LUMINOSIDADE = "luminosidade"
+    PH = "ph"
 
 class Sensor(BaseModel):
     id_: int
@@ -9,9 +16,9 @@ class Sensor(BaseModel):
 
 class SensorCriar(BaseModel):
     talhao_id: int
-    tipo: str
+    tipo: TipoSensor
     identificador: str
 
 
 class SensorAtualizar(BaseModel):
-    tipo: str | None = None
+    tipo: TipoSensor | None = None

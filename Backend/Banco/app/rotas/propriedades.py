@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from Backend.Banco.app.modelos.propriedade import Propriedade
-from fastapi import APIRouter, Depends, HTTPException, Form
+from fastapi import APIRouter, Depends, HTTPException, status
 from Backend.Banco.app.bd.propriedade_repositorio import Propriedade, PropriedadeCriar
 from Backend.Banco.app.bd.propriedade_repositorio import PropriedadeRepositorio, PropriedadeAtualizar
 from Backend.Banco.app.dependencias import obter_usuario_repositorio
@@ -63,12 +63,12 @@ async def atualizar_propriedade(
     return propriedade
 
 
-@router.delete("/{propriedade_id}")
+@router.delete("/{propriedade_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remover_propriedade(
     propriedade_id: int,
-    propriedade_repositorio: PropriedadeRepositorio = Depends(obter_propriedade_repositorio),
-    usuario: Usuario = Depends(obter_usuario_repositorio),
+    propriedade_repositorio: Annotated[PropriedadeRepositorio, Depends(obter_propriedade_repositorio)],
+    usuario: Annotated[Usuario, Depends(obter_usuario_atual)],
 ):
     removido = await propriedade_repositorio.remover(propriedade_id, usuario.id_)
     if not removido:
-        raise HTTPException(status_code=404, detail=  "Não encontrada")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Propriedade não encontrada")
