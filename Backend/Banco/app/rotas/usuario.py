@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from Backend.Banco.app.modelos.usuario import Usuario, UsuarioCriarAtualizar
 from Backend.Banco.app.dependencias import obter_usuario_repositorio, obter_usuario_atual
 from Backend.Banco.app.bd.usuario_repositorio import UsuarioRepositorio
-from Backend.Banco.app.seguranca import gerar_hash_senha, verificar_senha, criar_token
+from Backend.Banco.app.servicos.seguranca import gerar_hash_senha, verificar_senha, criar_token
 
 router = APIRouter(prefix="/usuarios", tags=["usuarios"])
 

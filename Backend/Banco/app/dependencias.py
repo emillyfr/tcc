@@ -12,7 +12,7 @@ from Backend.Banco.app.bd.propriedade_repositorio import PropriedadeRepositorio
 from Backend.Banco.app.bd.sensor_repositorio import SensorRepositorio
 from Backend.Banco.app.bd.talhao_repositorio import TalhaoRepositorio
 from Backend.Banco.app.modelos.usuario import Usuario
-from Backend.Banco.app.seguranca import validar_token
+from Backend.Banco.app.servicos.seguranca import validar_token
 
 # Uma instância só pra aplicação inteira
 banco_de_dados = BancoDeDados()

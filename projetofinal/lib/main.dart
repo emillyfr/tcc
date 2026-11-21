@@ -46,30 +46,21 @@ class _TelaInicialState extends State<_TelaInicial> {
   }
 
   Future<void> _verificarLogin() async {
-    await _api.carregarTokenSalvo();
+  // Apaga o token que versões antigas do app gravaram no navegador.
+  await _api.descartarTokenAntigo();
 
-    // NOVO: confere se o token salvo ainda vale. Se a conta não existe mais,
-    // a API responde 401, o ApiClient apaga o token e o app já abre no login.
-    if (_api.estaLogado) {
-      try {
-        await _api.get('/usuarios/me');
-      } on ApiException {
-        // sem conexão (statusCode 0) mantém o token; no 401 ele já foi apagado
-      }
-    }
+  // Se a sessão cair com o app aberto (token vencido, conta apagada),
+  // volta para o login.
+  _api.aoSessaoExpirar = () {
+    navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => LoginScreen(api: _api)),
+      (rota) => false,
+    );
+  };
 
-    // NOVO: só depois da conferência, registra o que fazer se a sessão cair
-    // com o app aberto (conta apagada, token vencido): volta para o login.
-    _api.aoSessaoExpirar = () {
-      navigatorKey.currentState?.pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => LoginScreen(api: _api)),
-        (rota) => false, // limpa as telas anteriores (voltar não retorna)
-      );
-    };
-
-    if (!mounted) return;
-    setState(() => _carregando = false);
-  }
+  if (!mounted) return;
+  setState(() => _carregando = false);
+}
 
   @override
   Widget build(BuildContext context) {

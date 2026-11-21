@@ -39,24 +39,26 @@ class ApiClient {
 
   // ---------- Sessão ----------
 
-  bool get estaLogado => _token != null;
+  // ---------- Sessão ----------
 
-  Future<void> carregarTokenSalvo() async {
-    final prefs = await SharedPreferences.getInstance();
-    _token = prefs.getString('token');
-  }
+bool get estaLogado => _token != null;
 
-  Future<void> definirToken(String token) async {
-    _token = token;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('token', token);
-  }
+// O token fica só na memória: ao recarregar a página, ele some
+// e o app volta para o login.
+Future<void> definirToken(String token) async {
+  _token = token;
+}
 
-  Future<void> limparToken() async {
-    _token = null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('token');
-  }
+Future<void> limparToken() async {
+  _token = null;
+}
+
+// Apaga um token que versões antigas do app gravaram no navegador.
+// Chame uma vez no main(); depois de um tempo pode remover.
+Future<void> descartarTokenAntigo() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove('token');
+}
 
   // ---------- Requisições ----------
 

@@ -18,6 +18,21 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 version: 1.0.0+1
 
+flutter_launcher_icons:
+  image_path: "build/web/icons/icone_app.png"
+  android: true
+  ios: true
+  web:
+    generate: true
+    image_path: "build/web/icons/icone_app.png"
+    background_color: "#FFFFFF"
+    theme_color: "#4CAF50"
+  windows:
+    generate: true
+    image_path: "build/web/icons/icone_app.png"
+    icon_size: 48
+
+
 environment:
   sdk: ^3.11.5
 
@@ -47,6 +62,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

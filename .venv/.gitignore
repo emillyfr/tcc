@@ -1,0 +1,40 @@
+# ---------- Segredos (o mais importante) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+passwd.txt        # senhas do broker MQTT
+acl.txt
+
+# ---------- Banco de dados ----------
+*.db
+*.sqlite
+*.sqlite3
+
+# ---------- Python ----------
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- Flutter / Dart ----------
+projetofinal/build/
+projetofinal/.dart_tool/
+projetofinal/.flutter-plugins
+projetofinal/.flutter-plugins-dependencies
+projetofinal/android/local.properties
+projetofinal/android/key.properties
+projetofinal/android/**/*.jks
+projetofinal/android/**/*.keystore
+
+# ---------- Editor e sistema ----------
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
