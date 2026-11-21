@@ -18,9 +18,26 @@ class AppFazenda extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      navigatorKey: navigatorKey, // NOVO
+      navigatorKey: navigatorKey,
       title: 'App Fazenda',
-      theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
+      theme: ThemeData(
+        colorSchemeSeed: Color(0xFF85BC55),
+        useMaterial3: true,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF85BC55),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 0, // evita a mudança de cor ao rolar a lista
+          titleTextStyle: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            letterSpacing: 1.2,
+          ),
+          iconTheme: IconThemeData(color: Colors.white),
+          actionsIconTheme: IconThemeData(color: Colors.white),
+        ),
+      ),
       home: const _TelaInicial(),
     );
   }
@@ -46,21 +63,21 @@ class _TelaInicialState extends State<_TelaInicial> {
   }
 
   Future<void> _verificarLogin() async {
-  // Apaga o token que versões antigas do app gravaram no navegador.
-  await _api.descartarTokenAntigo();
+    // Apaga o token que versões antigas do app gravaram no navegador.
+    await _api.descartarTokenAntigo();
 
-  // Se a sessão cair com o app aberto (token vencido, conta apagada),
-  // volta para o login.
-  _api.aoSessaoExpirar = () {
-    navigatorKey.currentState?.pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => LoginScreen(api: _api)),
-      (rota) => false,
-    );
-  };
+    // Se a sessão cair com o app aberto (token vencido, conta apagada),
+    // volta para o login.
+    _api.aoSessaoExpirar = () {
+      navigatorKey.currentState?.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => LoginScreen(api: _api)),
+        (rota) => false,
+      );
+    };
 
-  if (!mounted) return;
-  setState(() => _carregando = false);
-}
+    if (!mounted) return;
+    setState(() => _carregando = false);
+  }
 
   @override
   Widget build(BuildContext context) {

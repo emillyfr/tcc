@@ -62,27 +62,6 @@ class _SensorScreenState extends State<SensorScreen> {
     ];
   }
 
-  IconData _iconePara(String tipo) {
-    final tipoMinusculo = tipo.toLowerCase();
-    if (tipoMinusculo.contains('temp')) return Icons.thermostat;
-    if (tipoMinusculo.contains('umid')) return Icons.water_drop;
-    if (tipoMinusculo.contains('luz') || tipoMinusculo.contains('lumin')) {
-      return Icons.wb_sunny;
-    }
-    if (tipoMinusculo.contains('ph')) return Icons.science;
-    return Icons.sensors;
-  }
-
-  Color _corPara(String tipo) {
-    final tipoMinusculo = tipo.toLowerCase();
-    if (tipoMinusculo.contains('temp')) return Colors.orange;
-    if (tipoMinusculo.contains('umid')) return Colors.blue;
-    if (tipoMinusculo.contains('luz') || tipoMinusculo.contains('lumin')) {
-      return Colors.amber;
-    }
-    return Colors.indigo;
-  }
-
   String _tempoRelativo(DateTime data) {
     final diferenca = DateTime.now().difference(data);
     if (diferenca.inMinutes < 1) return 'Agora mesmo';
@@ -95,17 +74,7 @@ class _SensorScreenState extends State<SensorScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.talhao.nome,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            letterSpacing: 1.2,
-          ),
-        ),
-        backgroundColor: Colors.indigo,
-        elevation: 0,
+        title: Text(widget.talhao.nome),
         actions: [
           IconButton(
             icon: const Icon(Icons.sensors, color: Colors.white),
@@ -150,14 +119,14 @@ class _SensorScreenState extends State<SensorScreen> {
                 for (final item in dados) ...[
                   _buildInfoCard(
                     item.sensor.tipo.rotulo,
-                    item.ultimaMedicao != null 
-                        ? '${item.ultimaMedicao!.valor}'
+                    item.ultimaMedicao != null
+                        ? item.sensor.tipo.formatar(item.ultimaMedicao!.valor)
                         : 'Sem leitura ainda',
                     item.sensor.tipo.icone,
                     item.sensor.tipo.cor,
                     subtitulo: item.ultimaMedicao != null
-                        ? _tempoRelativo(item.ultimaMedicao!.dataHora)
-                        : null,
+                        ? '${item.sensor.identificador} · ${_tempoRelativo(item.ultimaMedicao!.dataHora)}'
+                        : item.sensor.identificador,
                   ),
                   const SizedBox(height: 16),
                 ],

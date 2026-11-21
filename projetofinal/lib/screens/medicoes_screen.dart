@@ -32,12 +32,13 @@ class _MedicoesScreenState extends State<MedicoesScreen> {
   }
 
   String _formatarData(DateTime data) {
-    final dia = data.day.toString().padLeft(2, '0');
-    final mes = data.month.toString().padLeft(2, '0');
-    final hora = data.hour.toString().padLeft(2, '0');
-    final minuto = data.minute.toString().padLeft(2, '0');
-    return '$dia/$mes $hora:${minuto}h';
-  }
+  final local = data.toLocal(); 
+  final dia = local.day.toString().padLeft(2, '0');
+  final mes = local.month.toString().padLeft(2, '0');
+  final hora = local.hour.toString().padLeft(2, '0');
+  final minuto = local.minute.toString().padLeft(2, '0');
+  return '$dia/$mes $hora:${minuto}h';
+}
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +70,8 @@ class _MedicoesScreenState extends State<MedicoesScreen> {
               itemBuilder: (context, indice) {
                 final medicao = medicoes[indice];
                 return ListTile(
-                  leading: const Icon(Icons.sensors),
-                  title: Text('${medicao.valor} (${widget.sensor.tipo})'),
+                  leading: Icon(widget.sensor.tipo.icone, color: widget.sensor.tipo.cor),
+                  title: Text('${medicao.valor} (${widget.sensor.tipo.rotulo})'),
                   subtitle: Text(_formatarData(medicao.dataHora)),
                 );
               },

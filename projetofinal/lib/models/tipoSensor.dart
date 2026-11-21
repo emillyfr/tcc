@@ -26,6 +26,19 @@ enum TipoSensor {
       orElse: () => TipoSensor.desconhecido,
     );
   }
+    String get unidade => switch (this) {
+        TipoSensor.temperatura => '°C',
+        TipoSensor.umidade => '%',
+        TipoSensor.luminosidade => 'lux',
+        TipoSensor.ph => 'pH',
+        TipoSensor.desconhecido => '',
+      };
+
+  // Valor pronto para a tela: 1 casa decimal, vírgula e unidade.
+  String formatar(num valor) {
+    final texto = valor.toStringAsFixed(1).replaceAll('.', ',');
+    return unidade.isEmpty ? texto : '$texto $unidade';
+  }
 
   // Opções oferecidas no formulário
   static List<TipoSensor> get selecionaveis =>

@@ -19,18 +19,14 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 flutter_launcher_icons:
-  image_path: "build/web/icons/icone_app.png"
+  image_path: "assets/icon/icone_app.png"
   android: true
-  ios: true
+  ios: false
   web:
     generate: true
-    image_path: "build/web/icons/icone_app.png"
+    image_path: "assets/icon/icone_app.png"
     background_color: "#FFFFFF"
-    theme_color: "#4CAF50"
-  windows:
-    generate: true
-    image_path: "build/web/icons/icone_app.png"
-    icon_size: 48
+    theme_color: "#85BC55"
 
 
 environment:
