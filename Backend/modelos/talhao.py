@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 class Talhao(BaseModel):
     id_: int
@@ -12,5 +12,6 @@ class TalhaoCriar(BaseModel):
 
 
 class TalhaoAtualizar(BaseModel):
-    nome: str | None = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+    nome: str | None = Field(default=None, min_length=1, max_length=100)
  

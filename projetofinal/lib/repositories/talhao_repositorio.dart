@@ -28,4 +28,9 @@ class TalhaoRepositorio {
   Future<void> remover(int id) async {
     await _api.delete('/talhoes/$id');
   }
+
+  Future<Talhao> renomear(int id, String nome) async {
+    final resposta = await _api.patch('/talhoes/$id', {'nome': nome});
+    return Talhao.fromJson(resposta);
+}
 }

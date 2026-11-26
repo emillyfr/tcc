@@ -29,4 +29,10 @@ class PropriedadeRepositorio {
   Future<void> remover(int id) async {
     await _api.delete('/propriedades/$id');
   }
+
+
+  Future<Propriedade> renomear(int id, String nome) async {
+    final resposta = await _api.patch('/propriedades/$id', {'nome': nome});
+    return Propriedade.fromJson(resposta);
+  }
 }

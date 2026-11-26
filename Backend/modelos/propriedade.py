@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from Backend.modelos.talhao import Talhao
 class Propriedade(BaseModel):
 
@@ -14,7 +14,8 @@ class PropriedadeCriar(BaseModel):
 
 
 class PropriedadeAtualizar(BaseModel):
-    nome: str | None = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+    nome: str | None = Field(default=None, min_length=1, max_length=100)
     localizacao: str | None = None
 
 

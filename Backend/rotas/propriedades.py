@@ -48,18 +48,16 @@ async def buscar_propriedade(
     return propriedade
 
 
-@router.put("/{propriedade_id}", response_model=Propriedade)
+@router.patch("/{propriedade_id}", response_model=Propriedade)
 async def atualizar_propriedade(
     propriedade_id: int,
     dados: PropriedadeAtualizar,
-    propriedade_repositorio: PropriedadeRepositorio = Depends(obter_propriedade_repositorio),
-    usuario: Usuario = Depends(obter_usuario_repositorio),
+    propriedade_repositorio: Annotated[PropriedadeRepositorio, Depends(obter_propriedade_repositorio)],
+    usuario: Annotated[Usuario, Depends(obter_usuario_atual)],
 ):
-    propriedade = await propriedade_repositorio.atualizar(
-        propriedade_id, usuario.id_, dados.model_dump(exclude_unset=True)
-    )
-    if not propriedade:
-        raise HTTPException(status_code=404, detail=  "Não encontrada")
+    propriedade = await propriedade_repositorio.atualizar(propriedade_id, usuario.id_, dados)
+    if propriedade is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Propriedade não encontrada")
     return propriedade
 
 

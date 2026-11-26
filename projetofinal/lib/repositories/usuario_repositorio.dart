@@ -11,12 +11,14 @@ class UsuarioRepositorio {
       'senha': senha,
     });
 
-    await _api.definirToken(resposta['token']);
+    await _api.definirToken(
+      resposta['token'] as String,
+      refreshToken: resposta['refresh_token'] as String?,
+    );
     return Usuario.fromJson(resposta['usuario']);
   }
 
-
-   Future<Usuario> cadastrar({
+  Future<Usuario> cadastrar({
     required String nome,
     required String email,
     required String senha,
@@ -29,8 +31,7 @@ class UsuarioRepositorio {
     return Usuario.fromJson(resposta);
   }
 
-
   Future<void> logout() async {
-    await _api.limparToken();
+    await _api.encerrarSessao();
   }
 }

@@ -55,6 +55,8 @@ def obter_talhao_repositorio(
     return TalhaoRepositorio(banco_de_dados_local)
 
 
+
+
 # Lê o token do header "Authorization: Bearer <token>" e devolve o usuário logado.
 # Qualquer rota que declare `usuario: Annotated[Usuario, Depends(obter_usuario_atual)]`
 # fica protegida: sem token válido, responde 401.

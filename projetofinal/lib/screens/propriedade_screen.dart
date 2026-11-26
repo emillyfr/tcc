@@ -3,6 +3,7 @@ import "package:projetofinal/models/propriedade_model.dart";
 import '../repositories/propriedade_repositorio.dart';
 import "package:projetofinal/core/services/api.dart";
 import 'talhoes_screen.dart';
+import "package:projetofinal/widgets/novosNomes.dart";
 
 class PropriedadesScreen extends StatefulWidget {
   final ApiClient api;
@@ -27,6 +28,25 @@ class _PropriedadesScreenState extends State<PropriedadesScreen> {
     setState(() {
       _futuroPropriedades = _repo.listar();
     });
+  }
+
+  Future<void> _renomear(Propriedade propriedade) async {
+    final novoNome = await pedirNovoNome(
+      context,
+      titulo: 'Renomear propriedade',
+      atual: propriedade.nome,
+    );
+    if (novoNome == null || novoNome == propriedade.nome || !mounted) return;
+
+    try {
+      await _repo.renomear(propriedade.id, novoNome);
+      _carregar();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.mensagem)));
+    }
   }
 
   Future<void> _abrirFormularioNovaPropriedade() async {
@@ -116,12 +136,23 @@ class _PropriedadesScreenState extends State<PropriedadesScreen> {
                       ),
                     );
                   },
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      await _repo.remover(propriedade.id);
-                      _carregar();
-                    },
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: 'Renomear',
+                        onPressed: () => _renomear(propriedade),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Excluir',
+                        onPressed: () async {
+                          await _repo.remover(propriedade.id);
+                          _carregar();
+                        },
+                      ),
+                    ],
                   ),
                 );
               },

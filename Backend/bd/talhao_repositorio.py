@@ -14,7 +14,7 @@ class TalhaoRepositorio:
         with self.bd.conectar() as conexao:
             cursor = conexao.cursor()
             cursor.execute(
-                "SELECT id FROM propriedade WHERE id = ? AND usuario_id = ?",
+                "SELECT id FROM propriedade WHERE id = ? AND usuario_id = ? AND excluido = 0",
                 (propriedade_id, usuario_id),
             )
             return cursor.fetchone() is not None

@@ -2,7 +2,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
+from http import HTTPStatus
+import logging
+from fastapi import Request
 
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 # Ajuste os nomes abaixo para os arquivos que você tem em Backend/Banco/app/rotas/
 from Backend.rotas import usuario
 from Backend.rotas import medicoes, propriedades, sensores, talhao
@@ -32,6 +37,40 @@ app.include_router(talhao.router)        # /talhoes
 app.include_router(sensores.router)        # /sensores
 app.include_router(medicoes.router)      # /medicoes
 
+log = logging.getLogger("uvicorn.error")
+
+@app.middleware("http")
+async def medir_bytes(request: Request, call_next):
+    if not (request.method == "POST" and request.url.path == "/medicoes/"):
+        return await call_next(request)
+
+    # Requisição: linha + cabeçalhos ("nome: valor\r\n") + linha em branco + corpo
+    linha = f"{request.method} {request.url.path} HTTP/1.1\r\n"
+    cabecalhos = sum(len(n) + len(v) + 4 for n, v in request.scope["headers"]) + 2
+    corpo = int(request.headers.get("content-length", 0))
+    total_req = len(linha) + cabecalhos + corpo
+
+    resposta = await call_next(request)
+
+    # Resposta: mesma conta
+    frase = HTTPStatus(resposta.status_code).phrase
+    linha_resp = f"HTTP/1.1 {resposta.status_code} {frase}\r\n"
+    cab_resp = sum(len(n) + len(v) + 4 for n, v in resposta.raw_headers) + 2
+    corpo_resp = int(resposta.headers.get("content-length", 0))
+    total_resp = len(linha_resp) + cab_resp + corpo_resp
+
+    if not getattr(medir_bytes, "ja_listou", False):
+        medir_bytes.ja_listou = True
+        for n, v in request.scope["headers"]:
+            log.info("CAB %s = %d B", n.decode(), len(n) + len(v) + 4)
+    
+    log.info(
+        "BYTES req: linha=%d cab=%d corpo=%d total=%d | resp: total=%d",
+        len(linha), cabecalhos, corpo, total_req, total_resp,
+    )
+    return resposta
+
+    
 
 @app.get("/health")
 async def health_check():

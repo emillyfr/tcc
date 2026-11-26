@@ -4,6 +4,8 @@ import "package:projetofinal/models/propriedade_model.dart";
 import "package:projetofinal/repositories/talhao_repositorio.dart";
 import "package:projetofinal/screens/sensor/sensor_screen.dart";
 import "package:projetofinal/core/services/api.dart";
+import "package:projetofinal/widgets/novosNomes.dart";
+import "package:projetofinal/core/services/api.dart";
 
 class TalhoesScreen extends StatefulWidget {
   final ApiClient api;
@@ -27,6 +29,25 @@ class _TalhoesScreenState extends State<TalhoesScreen> {
     super.initState();
     _repo = TalhaoRepositorio(widget.api);
     _carregar();
+  }
+
+  Future<void> _renomear(Talhao talhao) async {
+    final novoNome = await pedirNovoNome(
+      context,
+      titulo: 'Renomear talhão',
+      atual: talhao.nome,
+    );
+    if (novoNome == null || novoNome == talhao.nome || !mounted) return;
+
+    try {
+      await _repo.renomear(talhao.id, novoNome);
+      _carregar();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.mensagem)));
+    }
   }
 
   void _carregar() {
@@ -103,12 +124,23 @@ class _TalhoesScreenState extends State<TalhoesScreen> {
                       ),
                     );
                   },
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      await _repo.remover(talhao.id);
-                      _carregar();
-                    },
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: 'Renomear',
+                        onPressed: () => _renomear(talhao),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Excluir',
+                        onPressed: () async {
+                          await _repo.remover(talhao.id);
+                          _carregar();
+                        },
+                      ),
+                    ],
                   ),
                 );
               },

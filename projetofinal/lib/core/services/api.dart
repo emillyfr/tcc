@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/foundation.dart' show VoidCallback;
+import 'package:shared_preferences/shared_preferences.dart';
+
 class ApiException implements Exception {
   final int statusCode;
   final String mensagem;
@@ -13,18 +13,18 @@ class ApiException implements Exception {
 
 class ApiClient {
   final Dio _dio;
+  // Dio sem interceptor, usado só para /refresh e /logout (evita laço de renovação)
+  final Dio _dioSessao;
+
   String? _token;
+  String? _refreshToken;
+  Future<bool>? _renovacaoEmAndamento;
+
   VoidCallback? aoSessaoExpirar;
+
   ApiClient({required String baseUrl})
-      : _dio = Dio(
-          BaseOptions(
-            baseUrl: baseUrl,
-            // sem isso, uma API fora do ar deixa o app esperando sem fim
-            connectTimeout: const Duration(seconds: 10),
-            receiveTimeout: const Duration(seconds: 10),
-          ),
-        ) {
-    // Coloca o token em toda requisição, assim as telas não precisam se preocupar
+      : _dio = Dio(_opcoes(baseUrl)),
+        _dioSessao = Dio(_opcoes(baseUrl)) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -33,32 +33,112 @@ class ApiClient {
           }
           handler.next(options);
         },
+        onError: (erro, handler) async {
+          final opcoes = erro.requestOptions;
+          final caminho = opcoes.path;
+
+          final deveRenovar = erro.response?.statusCode == 401 &&
+              _refreshToken != null &&
+              !caminho.contains('/login') &&
+              !caminho.contains('/logout') &&
+              opcoes.extra['jaRenovou'] != true; // só uma nova tentativa por requisição
+
+          if (!deveRenovar) return handler.next(erro);
+
+          try {
+            // Se outra requisição já renovou enquanto esta estava em andamento,
+            // o token usado aqui é antigo: basta repetir, sem renovar de novo.
+            final tokenUsado = opcoes.headers['Authorization'];
+            final jaRenovadoPorOutra = tokenUsado != 'Bearer $_token';
+
+            if (!jaRenovadoPorOutra) {
+              final renovou = await _renovar();
+              if (!renovou) {
+                limparToken();
+                aoSessaoExpirar?.call();
+                return handler.next(erro);
+              }
+            }
+
+            opcoes.extra['jaRenovou'] = true;
+            final resposta = await _dio.fetch(opcoes); // o onRequest põe o token novo
+            return handler.resolve(resposta);
+          } on DioException catch (e) {
+            // falha de rede na renovação ou na repetição: não derruba a sessão
+            return handler.next(e);
+          }
+        },
       ),
     );
   }
 
-  // ---------- Sessão ----------
+  static BaseOptions _opcoes(String baseUrl) => BaseOptions(
+        baseUrl: baseUrl,
+        // sem isso, uma API fora do ar deixa o app esperando sem fim
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+      );
 
   // ---------- Sessão ----------
 
-bool get estaLogado => _token != null;
+  bool get estaLogado => _token != null;
 
-// O token fica só na memória: ao recarregar a página, ele some
-// e o app volta para o login.
-Future<void> definirToken(String token) async {
-  _token = token;
-}
+  // Os tokens ficam só na memória: ao recarregar a página, eles somem
+  // e o app volta para o login.
+  Future<void> definirToken(String token, {String? refreshToken}) async {
+    _token = token;
+    _refreshToken = refreshToken;
+  }
 
-Future<void> limparToken() async {
-  _token = null;
-}
+  Future<void> limparToken() async {
+    _token = null;
+    _refreshToken = null;
+  }
 
-// Apaga um token que versões antigas do app gravaram no navegador.
-// Chame uma vez no main(); depois de um tempo pode remover.
-Future<void> descartarTokenAntigo() async {
-  final prefs = await SharedPreferences.getInstance();
-  await prefs.remove('token');
-}
+  /// Logout: revoga o refresh token na API e apaga a sessão local.
+  Future<void> encerrarSessao() async {
+    final refresh = _refreshToken;
+    await limparToken();
+    if (refresh != null) {
+      try {
+        await _dioSessao.post('/usuarios/logout', data: {'refresh_token': refresh});
+      } catch (_) {
+        // se falhar (sem rede), a sessão local já foi apagada
+      }
+    }
+  }
+
+  // Apaga um token que versões antigas do app gravaram no navegador.
+  // Chame uma vez no main(); depois de um tempo pode remover.
+  Future<void> descartarTokenAntigo() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('token');
+  }
+
+  /// Garante UMA renovação por vez; quem chegar durante ela espera o mesmo resultado.
+  Future<bool> _renovar() {
+    return _renovacaoEmAndamento ??=
+        _executarRenovacao().whenComplete(() => _renovacaoEmAndamento = null);
+  }
+
+  Future<bool> _executarRenovacao() async {
+    final refresh = _refreshToken;
+    if (refresh == null) return false;
+
+    try {
+      final resposta = await _dioSessao.post(
+        '/usuarios/refresh',
+        data: {'refresh_token': refresh},
+      );
+      final dados = resposta.data as Map<String, dynamic>;
+      _token = dados['token'] as String;
+      _refreshToken = dados['refresh_token'] as String;
+      return true;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) return false; // a sessão acabou de vez
+      rethrow; // sem rede, servidor fora do ar...: não desloga
+    }
+  }
 
   // ---------- Requisições ----------
 
@@ -89,7 +169,15 @@ Future<void> descartarTokenAntigo() async {
     } on DioException catch (e) {
       debugPrint('ERRO DIO: tipo=${e.type} erro=${e.error} msg=${e.message}');
       throw _tratarErro(e);
+    }
+  }
 
+  Future<dynamic> patch(String caminho, Map<String, dynamic> corpo) async {
+    try {
+      final resposta = await _dio.patch(caminho, data: corpo);
+      return resposta.data;
+    } on DioException catch (e) {
+      throw _tratarErro(e);
     }
   }
 
@@ -112,10 +200,10 @@ Future<void> descartarTokenAntigo() async {
 
     final statusCode = e.response?.statusCode ?? 0;
     final ehLogin = e.requestOptions.path.contains('/login');
-      if (statusCode == 401 && !ehLogin && _token != null) {
-        limparToken();           // apaga o token salvo
-        aoSessaoExpirar?.call(); // manda o app voltar para o login
-      }
+    if (statusCode == 401 && !ehLogin && _token != null) {
+      limparToken(); // apaga o token da memória
+      aoSessaoExpirar?.call(); // manda o app voltar para o login
+    }
 
     final corpo = e.response?.data;
 

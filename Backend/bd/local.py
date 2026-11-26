@@ -84,6 +84,17 @@ class BancoDeDados():
                         );
                 '''
             )
+            cursor.execute('''
+                           CREATE TABLE IF NOT EXISTS refresh_token (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            usuario_id INTEGER NOT NULL,
+                            token_hash TEXT NOT NULL UNIQUE,
+                            expira_em TEXT NOT NULL,
+                            revogado INTEGER NOT NULL DEFAULT 0,
+                            FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE   
+                            );
+                           '''     
+            )
             
            
            
