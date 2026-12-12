@@ -37,3 +37,14 @@ Ajuste o endereço da API em `lib/...` conforme onde o app roda.
 | `API_KEY` | Chave aceita no cabeçalho `x-api-key` |
 | `SECRET_KEY` | Segredo de assinatura dos tokens JWT |
 
+## Acesso externo (opcional)
+
+Para que o ESP8266 acesse a API fora da rede local, foi usado um túnel rápido da Cloudflare:
+
+```bash
+cloudflared tunnel --url http://localhost:8000
+```
+
+O comando imprime uma URL `https://*.trycloudflare.com`. Ela **muda a cada execução**:
+copie-a para `config.h` do firmware e regrave a placa.
+
