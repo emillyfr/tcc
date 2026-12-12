@@ -89,7 +89,7 @@ class _SensorScreenState extends State<SensorScreen> {
                       ),
                     ),
                   )
-                  .then((_) => _carregar()); // atualiza os cards ao voltar
+                  .then((_) => _carregar()); 
             },
           ),
         ],

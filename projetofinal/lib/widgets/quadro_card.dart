@@ -9,11 +9,11 @@ class TopPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity, // Ocupa toda a largura disponível
+      width: double.infinity, 
       padding: const EdgeInsets.all(25),
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        // Gradiente para um visual mais bonito
+  
         gradient: LinearGradient(
           colors: [Colors.blue.shade800, Colors.blue.shade500],
           begin: Alignment.topLeft,
@@ -29,7 +29,7 @@ class TopPanel extends StatelessWidget {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start, // Alinha texto à esquerda
+        crossAxisAlignment: CrossAxisAlignment.start, 
         children: [
           const Text(
             "Status Geral",

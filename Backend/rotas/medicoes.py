@@ -11,15 +11,9 @@ from Backend.dependencias import (
 from Backend.modelos.medicao import Medicao, MedicaoCriar
 from Backend.modelos.usuario import Usuario
 
-# minúsculo: é o que o Arduino e o app Flutter chamam
+
 router = APIRouter(prefix="/medicoes", tags=["medicoes"])
 
-
-# -----------------------------------------------------------------
-# POST /medicoes/  -> chamado pelo ARDUINO/ESP32, não pelo app
-# Body: { "identificador": "ESP32-UMIDADE-01", "valor": 42.5 }
-# Auth: header  x-api-key: <SENSOR_API_KEY>
-# -----------------------------------------------------------------
 @router.post(
     "/",
     response_model=Medicao,
@@ -39,10 +33,7 @@ async def registrar_medicao(
     return medicao
 
 
-# -----------------------------------------------------------------
-# GET /medicoes/?sensor_id=&limite=  -> consulta usada pelo app
-# Auth: JWT do usuário; só devolve medições de sensores dele.
-# -----------------------------------------------------------------
+
 
 @router.get("/", response_model=list[Medicao])
 async def listar_medicoes(

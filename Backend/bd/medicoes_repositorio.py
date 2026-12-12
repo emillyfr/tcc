@@ -57,12 +57,12 @@ class MedicoesRepositorio:
                 (dados.identificador,),
             )
             sensor = cursor.fetchone()
-            print("DEBUG sensor:", sensor)  # tem que mostrar algo como (7, 'umidade')
+            print("DEBUG sensor:", sensor)  
             if sensor is None:
                 return None
 
             sensor_id, tipo = sensor[0], sensor[1]
-            valor = validar_valor(tipo, dados.valor)  # levanta ValueError se for absurdo
+            valor = validar_valor(tipo, dados.valor)  
 
             cursor.execute(
                 "INSERT INTO medicao (sensor_id, valor, data_hora) VALUES (?, ?, ?)",

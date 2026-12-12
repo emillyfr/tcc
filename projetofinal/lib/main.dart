@@ -4,8 +4,6 @@ import 'package:projetofinal/core/services/api_config.dart';
 import 'package:projetofinal/screens/login_screen.dart';
 import 'package:projetofinal/screens/propriedade_screen.dart';
 
-// NOVO: permite trocar de tela sem ter um BuildContext.
-// É o que o app usa para voltar ao login quando a sessão cai.
 final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
@@ -43,8 +41,7 @@ class AppFazenda extends StatelessWidget {
   }
 }
 
-// Decide se abre direto a lista de propriedades (token salvo e válido)
-// ou pede login.
+
 class _TelaInicial extends StatefulWidget {
   const _TelaInicial();
 
@@ -63,11 +60,7 @@ class _TelaInicialState extends State<_TelaInicial> {
   }
 
   Future<void> _verificarLogin() async {
-    // Apaga o token que versões antigas do app gravaram no navegador.
     await _api.descartarTokenAntigo();
-
-    // Se a sessão cair com o app aberto (token vencido, conta apagada),
-    // volta para o login.
     _api.aoSessaoExpirar = () {
       navigatorKey.currentState?.pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => LoginScreen(api: _api)),

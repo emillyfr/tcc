@@ -29,7 +29,7 @@ async def registrar_usuario(
         "senha":senha,
         "confirmar_senha":confirmar_senha
     }
-    #talvez de errro pq não linkei a um html
+
     if not all([email,nome,senha,confirmar_senha]):
         return {"request":request,
                 "error":"Campos obrigatórios faltantes",

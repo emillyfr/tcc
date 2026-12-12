@@ -8,7 +8,6 @@ from datetime import datetime, timedelta, timezone
 
 
 _ALGORITMO = "HS256"
-_EXPIRA_MINUTOS = 60 * 24 * 7  
 _EXPIRA_ACESSO_MINUTOS = 15
 _EXPIRA_REFRESH_DIAS = 30
 

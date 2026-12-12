@@ -85,7 +85,7 @@ class TalhaoRepositorio:
                 [*campos.values(), talhao_id, usuario_id],
             )
             conexao.commit()
-            if cursor.rowcount == 0:  # não existe, é de outro dono ou já foi excluído
+            if cursor.rowcount == 0:  
                 return None
         return await self.buscar_por_id(talhao_id, usuario_id)
 

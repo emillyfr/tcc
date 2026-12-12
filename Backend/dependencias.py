@@ -14,7 +14,7 @@ from Backend.bd.talhao_repositorio import TalhaoRepositorio
 from Backend.modelos.usuario import Usuario
 from Backend.servicos.seguranca import validar_token
 
-# Uma instância só pra aplicação inteira
+
 banco_de_dados = BancoDeDados()
 
 
@@ -22,8 +22,7 @@ def obter_banco_de_dados() -> BancoDeDados:
     return banco_de_dados
 
 
-# Cada fábrica usa o banco que RECEBEU (banco_de_dados_local), e não a variável
-# global. Assim o Depends funciona de verdade e dá pra trocar o banco nos testes.
+
 
 def obter_usuario_repositorio(
     banco_de_dados_local: Annotated[BancoDeDados, Depends(obter_banco_de_dados)],
@@ -56,10 +55,6 @@ def obter_talhao_repositorio(
 
 
 
-
-# Lê o token do header "Authorization: Bearer <token>" e devolve o usuário logado.
-# Qualquer rota que declare `usuario: Annotated[Usuario, Depends(obter_usuario_atual)]`
-# fica protegida: sem token válido, responde 401.
 async def obter_usuario_atual(
     usuario_repositorio: Annotated[UsuarioRepositorio, Depends(obter_usuario_repositorio)],
     authorization: Annotated[str | None, Header()] = None,
@@ -78,9 +73,6 @@ async def obter_usuario_atual(
     return usuario
 
 
-# Protege o POST /medicoes/, que é chamado pelo Arduino (que não tem login).
-# O Arduino manda a chave no header "x-api-key"; o FastAPI converte o parâmetro
-# x_api_key para esse nome de header sozinho.
 def verificar_chave_sensor(x_api_key: Annotated[str | None, Header()] = None) -> None:
     chave_esperada = os.getenv("SENSOR_API_KEY")
     if not chave_esperada:

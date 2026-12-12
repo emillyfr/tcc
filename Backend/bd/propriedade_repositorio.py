@@ -59,9 +59,9 @@ class PropriedadeRepositorio:
                 "WHERE id = ? AND usuario_id = ? AND excluido = 0",
                 [*campos.values(), propriedade_id, usuario_id],
             )
-            if cursor.rowcount == 0:  # não existe, é de outro usuário ou já foi excluída
+            if cursor.rowcount == 0:  
                 return None
-        # fora do with: a alteração já foi gravada
+       
         return await self.buscar_por_id(propriedade_id, usuario_id)
 
     async def remover(self, propriedade_id: int, usuario_id: int) -> bool:

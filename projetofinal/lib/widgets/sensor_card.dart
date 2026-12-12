@@ -6,7 +6,7 @@ class SensorCard extends StatelessWidget {
   final Color cor;
   final VoidCallback onTap;
 
-  // O construtor recebe as informações que mudam em cada card
+
   const SensorCard({
     super.key,
     required this.titulo,

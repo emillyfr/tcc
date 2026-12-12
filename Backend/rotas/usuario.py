@@ -61,7 +61,6 @@ async def _emitir_refresh(usuario_id: int, repositorio: UsuarioRepositorio) -> s
     return token
 
 
-# ---------- Rotas públicas ----------
 
 @router.post("/login", response_model=LoginSaida)
 async def login(dados: LoginEntrada, usuario_repositorio: RepositorioUsuario):
@@ -85,13 +84,11 @@ async def renovar_token(dados: RefreshEntrada, usuario_repositorio: RepositorioU
     if not registro:
         raise HTTPException(401, "Refresh token inválido")
     if registro.revogado:
-        # token já usado: pode ter sido roubado, então encerra todas as sessões
         await usuario_repositorio.revogar_todos_refresh(registro.usuario_id)
         raise HTTPException(401, "Refresh token inválido")
     if datetime.fromisoformat(registro.expira_em) < datetime.now(timezone.utc):
         raise HTTPException(401, "Sessão expirada")
 
-    # rotação atômica: só um pedido consegue revogar este token
     if not await usuario_repositorio.revogar_refresh(token_hash):
         raise HTTPException(401, "Refresh token inválido")
 
@@ -115,9 +112,6 @@ async def criar_usuario(usuario: UsuarioCriarAtualizar, usuario_repositorio: Rep
     except ValueError as erro:
         raise HTTPException(409, str(erro))
 
-
-# ---------- Rotas protegidas (exigem token) ----------
-# /me vem antes de /{usuario_id} pra "me" não ser lido como um id
 
 @router.get("/me", response_model=Usuario, response_model_exclude=SEM_SENHA)
 async def meu_usuario(usuario_logado: UsuarioLogado):
